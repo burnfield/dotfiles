@@ -1,8 +1,28 @@
 {
+  lib,
   pkgs,
   username,
   ...
 }:
+let
+  # Latest stable, built from source until nixpkgs catches up; then
+  # nixpkgs' cached build wins, so a flake update never downgrades it.
+  nvimVersion = "0.12.7";
+
+  neovim =
+    if lib.versionAtLeast pkgs.neovim-unwrapped.version nvimVersion then
+      pkgs.neovim-unwrapped
+    else
+      pkgs.neovim-unwrapped.overrideAttrs {
+        version = nvimVersion;
+        src = pkgs.fetchFromGitHub {
+          owner = "neovim";
+          repo = "neovim";
+          tag = "v${nvimVersion}";
+          hash = "sha256-KdOBWinLiOjmcWnHe6/3/1Uvz6OEX1c6DmoVNJ5NWDg=";
+        };
+      };
+in
 {
   home = {
     inherit username;
@@ -17,6 +37,7 @@
 
     neovim = {
       enable = true;
+      package = neovim;
       defaultEditor = true;
       viAlias = true;
       vimAlias = true;
