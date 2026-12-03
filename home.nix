@@ -8,6 +8,8 @@
     inherit username;
     homeDirectory = "/home/${username}";
     stateVersion = "26.05";
+
+    packages = [ pkgs.wezterm ];
   };
 
   programs = {
@@ -55,4 +57,8 @@
 
   # Keeps HM out of systemd and a stow-folded ~/.config/environment.d.
   systemd.user.enable = false;
+
+  # Lets Nix GUI apps (wezterm) use the host's GPU drivers on non-NixOS.
+  # Activation prints a sudo command to run once per machine.
+  targets.genericLinux.gpu.enable = true;
 }
