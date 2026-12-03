@@ -7,7 +7,7 @@ local gh = function(repo)
     return "https://github.com/" .. repo
 end
 
-vim.pack.add({
+local plugins = {
     gh("nvim-treesitter/nvim-treesitter"),
     { src = gh("catppuccin/nvim"), name = "catppuccin" },
     gh("ibhagwan/fzf-lua"),
@@ -31,25 +31,42 @@ vim.pack.add({
     gh("L3MON4D3/LuaSnip"),
 
     gh("mfussenegger/nvim-lint"),
-})
+}
+vim.pack.add(plugins)
 
+-- Mirrors vim.pack's default name: "https://github.com/x/foo.git" -> "foo"
+local pack_name = function(spec)
+    if type(spec) == "string" then
+        spec = { src = spec }
+    end
+
+    return spec.name or spec.src:gsub("%.git$", ""):match("[^/]+$")
+end
+
+-- Compare against `plugins`, not `active`: `active` lasts the whole session,
+-- so plugins removed before `:source` would never be cleaned.
 local pack_clean = function()
-    local unused = vim.iter(vim.pack.get())
-        :filter(function(p)
-            return not p.active
-        end)
+    local wanted = {}
+    for _, spec in ipairs(plugins) do
+        wanted[pack_name(spec)] = true
+    end
+
+    local unused = vim.iter(vim.pack.get(nil, { info = false }))
         :map(function(p)
             return p.spec.name
+        end)
+        :filter(function(name)
+            return not wanted[name]
         end)
         :totable()
 
     if #unused == 0 then
-        vim.notify("vim.pack: nothing to clean")
         return
     end
 
-    vim.pack.del(unused)
+    vim.pack.del(unused, { force = true })
 end
+pack_clean()
 
 -- BUILTINS
 vim.o.scrolloff = 3
