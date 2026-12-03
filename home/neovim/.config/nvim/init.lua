@@ -216,11 +216,27 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end,
 })
 
-require("lint").linters_by_ft = {
+local lint = require("lint")
+lint.linters_by_ft = {
     python = { "mypy" },
     -- bash = { "shellcheck" },
     -- sh = { "shellcheck" },
 }
+
+-- Resolve each buffer's project so mypy uses its environment and configuration.
+lint.linters.mypy = function()
+    local root = vim.fs.root(0, { "mypy.ini", ".mypy.ini", "pyproject.toml", "setup.cfg", ".git" })
+        or vim.fn.getcwd()
+    local cmd = vim.fs.joinpath(root, ".venv", "bin", "mypy")
+    if vim.fn.executable(cmd) ~= 1 then
+        cmd = "mypy"
+    end
+
+    return vim.tbl_extend("force", require("lint.linters.mypy"), {
+        cmd = cmd,
+        cwd = root,
+    })
+end
 
 vim.diagnostic.config({ float = { source = true } })
 vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter" }, {
