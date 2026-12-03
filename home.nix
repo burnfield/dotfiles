@@ -1,0 +1,58 @@
+{
+  pkgs,
+  username,
+  ...
+}:
+{
+  home = {
+    inherit username;
+    homeDirectory = "/home/${username}";
+    stateVersion = "26.05";
+  };
+
+  programs = {
+    home-manager.enable = true;
+
+    neovim = {
+      enable = true;
+      defaultEditor = true;
+      viAlias = true;
+      vimAlias = true;
+
+      # Pass HM's init.lua via the wrapper; the stowed one stays untouched.
+      sideloadInitLua = true;
+
+      # Appended to nvim's PATH only; system and venv tools win.
+      extraPackages = with pkgs; [
+        # LSPs
+        clang-tools
+        lua-language-server
+        ruff
+        rust-analyzer
+        starpls
+        ty
+
+        # conform.nvim, nvim-lint
+        black
+        isort
+        mypy
+        stylua
+
+        # vim.pack, nvim-treesitter, blink.cmp, fzf-lua
+        curl
+        fd
+        fzf
+        gcc
+        git
+        ripgrep
+        tree-sitter
+
+        # X11 clipboard; wl-clipboard is included by default
+        xclip
+      ];
+    };
+  };
+
+  # Keeps HM out of systemd and a stow-folded ~/.config/environment.d.
+  systemd.user.enable = false;
+}
