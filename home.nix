@@ -37,6 +37,7 @@ in
 
     fzf.enable = true;
     lazygit.enable = true;
+    starship.enable = true;
 
     neovim = {
       enable = true;
