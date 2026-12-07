@@ -74,6 +74,46 @@ in
         xclip
       ];
     };
+
+    tmux = {
+      enable = true;
+      prefix = "C-q";
+      mouse = true;
+      baseIndex = 1;
+      escapeTime = 10;
+      focusEvents = true;
+      terminal = "screen-256color";
+
+      # HM overrides these tmux defaults; vi follows EDITOR=nvim.
+      clock24 = true;
+      keyMode = "vi";
+
+      # A /run socket needs TMUX_TMPDIR in every shell; stay in /tmp.
+      secureSocket = false;
+
+      extraConfig = ''
+        bind v split-window -h
+        bind S source-file ~/.config/tmux/tmux.conf
+
+        set -g status-justify centre
+
+        set-option -sa terminal-overrides ',alacritty:RGB'
+        set-option -ga terminal-overrides ',alacritty:Tc'
+
+        set-option -g status-position top
+        set -g status-style bg=default
+
+        bind c new-window -c "#{pane_current_path}"
+        bind '"' split-window -c "#{pane_current_path}"
+        bind % split-window -h -c "#{pane_current_path}"
+
+        # and now unbind keys
+        unbind Up
+        unbind Down
+        unbind Left
+        unbind Right
+      '';
+    };
   };
 
   # Keeps HM out of systemd and a stow-folded ~/.config/environment.d.
