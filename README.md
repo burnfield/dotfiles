@@ -8,7 +8,7 @@ To only apply one symlink run `stow --taget=$$HOME FOLDER` where `FOLDER` contai
 
 ## Home Manager
 
-Install wezterm, tmux with its config, and nvim with its LSPs and tools, through [Home Manager](https://github.com/nix-community/home-manager):
+Install wezterm, fzf, lazygit, tmux with its config, and nvim with its LSPs and tools, through [Home Manager](https://github.com/nix-community/home-manager):
 
     nix run . --impure
 

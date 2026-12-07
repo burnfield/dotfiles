@@ -35,6 +35,9 @@ in
   programs = {
     home-manager.enable = true;
 
+    fzf.enable = true;
+    lazygit.enable = true;
+
     neovim = {
       enable = true;
       package = neovim;
